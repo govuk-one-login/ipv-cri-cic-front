@@ -19,7 +19,7 @@ global.setupDefaultMocks = () => {
   const req = {
     form: { values: {} },
     headers: { "txma-audit-encoded": "dummy-txma-header" },
-    axios: {
+    customFetch: {
       get: sinon.fake(),
       post: sinon.fake(),
     },

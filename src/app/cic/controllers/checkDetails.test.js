@@ -72,6 +72,7 @@ describe("CheckDetails controller", () => {
   describe("#saveValues", () => {
     context("on journey save cic data", () => {
       it("should call claimedIdentity endpoint", async () => {
+        req.customFetch = sinon.fake.resolves({});
 
         const givenNamesVal = req.sessionModel.get("middleName")
           ? req.sessionModel.get("firstName") +
@@ -86,13 +87,14 @@ describe("CheckDetails controller", () => {
 
         await checkDetailsController.saveValues(req, res, next);
         expect(next).to.have.been.calledOnce;
-        expect(req.axios.post).to.have.been.calledWithExactly(
+        expect(req.customFetch).to.have.been.calledWithExactly(
           SAVE_CICDATA,
-          cicData,
           {
+            method: "POST",
+            jsonBody: cicData,
             headers: {
-              "txma-audit-encoded":"dummy-txma-header",
-              "x-govuk-signin-session-id":req.session.tokenId,
+              "txma-audit-encoded": "dummy-txma-header",
+              "x-govuk-signin-session-id": req.session.tokenId,
             },
           },
         );

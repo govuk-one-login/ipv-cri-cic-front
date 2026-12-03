@@ -10,12 +10,14 @@ class JourneyTypeController extends BaseController {
 
     if (tokenId) {
       try {
-        const { data } = await req.axios.get(`${API.PATHS.SESSION_CONFIG}`, {
+        const response = await req.customFetch(`${API.PATHS.SESSION_CONFIG}`, {
+          method: "GET",
           headers: {
             "x-govuk-signin-session-id": tokenId,
             ...createPersonalDataHeaders(`${API.BASE_URL}${API.PATHS.SESSION_CONFIG}`, req),
           },
         });
+        const data = await response.json();
         req.sessionModel.set("journeyType", data.journey_type);
         return next();
       } catch (error) {

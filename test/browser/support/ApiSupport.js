@@ -1,4 +1,5 @@
-const axios = require("axios");
+const commonExpress = require("@govuk-one-login/di-ipv-cri-common-express");
+const customFetch = commonExpress.lib.customFetch;
 const { expect } = require("chai");
 
 module.exports = class ApiSupport {
@@ -7,21 +8,26 @@ module.exports = class ApiSupport {
   }
 
   async generateTokenPostRequest() {
-    return await axios.post(
-      process.env.IPV_STUB_URL + "generate-token-request");
+    return await customFetch(
+      process.env.IPV_STUB_URL + "generate-token-request", {
+        method: "POST"
+      });
   }
 
   async tokenPostRequest(authorizationCode, redirectUri, clientAssertionJwt) {
-    return await axios.post(
-      this.baseUrl + "/token",
-      `code=${authorizationCode}&grant_type=authorization_code&redirect_uri=${encodeURIComponent(
-        redirectUri)}&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=${clientAssertionJwt}`,
-      { headers: { "Content-Type": "text/plain" } },
+    return await customFetch(
+      this.baseUrl + "/token", {
+        method: "POST",
+        jsonBody: `code=${authorizationCode}&grant_type=authorization_code&redirect_uri=${encodeURIComponent(
+          redirectUri)}&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=${clientAssertionJwt}`,
+        headers: { "Content-Type": "text/plain" },
+      }
     );
   }
 
   async userInfoPostRequest(accessToken) {
-    return await axios.post(this.baseUrl + "/userinfo", null, {
+    return await customFetch(this.baseUrl + "/userinfo", {
+      method: "POST",
       headers: { Authorization: `Bearer ${accessToken}` },
     });
   }
