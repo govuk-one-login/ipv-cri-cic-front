@@ -4,10 +4,12 @@ const CIC_CRI_START_BANK_ACCOUNT_SCHEMA = require("../support/CIC_CRI_START_BANK
 const CIC_CRI_START_LOW_CONFIDENCE_SCHEMA = require("../support/CIC_CRI_START_LOW_CONFIDENCE_SCHEMA.json");
 const CIC_CRI_START_SCHEMA = require("../support/CIC_CRI_START_SCHEMA.json");
 const CIC_CRI_VC_ISSUED_SCHEMA = require("../support/CIC_CRI_VC_ISSUED_SCHEMA.json");
-const axios = require("axios");
-const aws4Interceptor = require("aws4-axios").aws4Interceptor;
-const { unmarshall } = require("@aws-sdk/util-dynamodb");
+
+const { createSignedFetcher } = require('aws-sigv4-fetch');
 const { fromNodeProviderChain } = require("@aws-sdk/credential-providers");
+
+
+const { unmarshall } = require("@aws-sdk/util-dynamodb");
 const { XMLParser } = require("fast-xml-parser");
 const { expect } = require("chai");
 const Ajv = require("ajv").default;
@@ -31,36 +33,21 @@ ajv.addSchema(CIC_CRI_VC_ISSUED_SCHEMA, "CIC_CRI_VC_ISSUED_SCHEMA");
 AjvFormats(ajv);
 
 module.exports = class TestHarness {
-  constructor() {
-    this.HARNESS_API_INSTANCE = axios.create({
-      baseURL: process.env["TEST_HARNESS_URL"],
-    });
-    const customCredentialsProvider = {
-      getCredentials: fromNodeProviderChain({
+  constructor(baseUrl) {
+    this.baseUrl = baseUrl;
+    this.signedFetch = createSignedFetcher({ service: 'execute-api', region: 'eu-west-2', credentials: fromNodeProviderChain({
         timeout: 1000,
         maxRetries: 0,
-      }),
-    };
-    const awsSigv4Interceptor = aws4Interceptor({
-      options: {
-        region: "eu-west-2",
-        service: "execute-api",
-      },
-      credentials: customCredentialsProvider,
-    });
-
-    this.HARNESS_API_INSTANCE.interceptors.request.use(awsSigv4Interceptor);
-  }
+      })});
+  } 
 
   async getSession(sessionId) {
     try {
-      const getItemResponse = await this.HARNESS_API_INSTANCE.get(
-        "/getRecordBySessionId/" +
-          process.env["SESSION_TABLE"] +
-          "/" +
-          sessionId,
+      const getItemResponse = await this.signedFetch(
+        `${this.baseUrl}/getRecordBySessionId/` + process.env["SESSION_TABLE"] + "/" + sessionId,
       );
-      return unmarshall(getItemResponse.data.Item);
+      const parsedResponse = await getItemResponse.json()
+      return unmarshall(parsedResponse.Item);
     } catch (error) {
       return error;
     }
@@ -68,11 +55,11 @@ module.exports = class TestHarness {
 
   async getSessionByAuthCode(authCode) {
     try {
-      const getItemResponse = await this.HARNESS_API_INSTANCE.get(
-        "getSessionByAuthCode/" + process.env["SESSION_TABLE"] + "/" + authCode,
-        {},
+      const getItemResponse = await this.signedFetch(
+        `${this.baseUrl}/getSessionByAuthCode/` + process.env["SESSION_TABLE"] + "/" + authCode,
       );
-      return unmarshall(getItemResponse.data.Items[0]);
+      const parsedResponse = await getItemResponse.json()
+      return unmarshall(parsedResponse.Items[0]);
     } catch (error) {
       console.log(error);
       return error;
@@ -84,18 +71,16 @@ module.exports = class TestHarness {
     let keyList;
     let i;
     do {
-      const listObjectsResponse = await this.HARNESS_API_INSTANCE.get(
-        "/bucket/",
-        {
-          params: {
-            prefix: folder + prefix,
-          },
-        },
+      const listObjectsResponse = await this.signedFetch(
+        `${this.baseUrl}/bucket/?prefix=${encodeURIComponent(folder + prefix)}`
       );
+      const listObjectsResponseText = await listObjectsResponse.text()
+      
       const xmlParser = new XMLParser();
       const listObjectsParsedResponse = xmlParser.parse(
-        listObjectsResponse.data,
+        listObjectsResponseText,
       );
+
       if (!listObjectsParsedResponse?.ListBucketResult?.Contents) {
         return undefined;
       }
@@ -115,12 +100,13 @@ module.exports = class TestHarness {
     let obj = {};
     let i;
     for (i = 0; i < keyList.length; i++) {
-      const txmaEventBody = await this.HARNESS_API_INSTANCE.get(
-        "/object/" + keyList[i],
+      const txmaEventBody = await this.signedFetch(
+        `${this.baseUrl}/object/` + keyList[i],
         {},
       );
-      const eventName = txmaEventBody.data.event_name;
-      obj[eventName] = txmaEventBody.data;
+      const txmaEventBodyJson = await txmaEventBody.json()
+      const eventName = txmaEventBodyJson.event_name;
+      obj[eventName] = txmaEventBodyJson;
     }
     return obj;
   }

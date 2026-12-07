@@ -10,7 +10,7 @@ Given(
   /^I have retrieved the sessionTable data for my CIC session$/,
   { timeout: 2 * 50000 },
   async function () {
-    const testHarness = new TestHarness();
+    const testHarness = new TestHarness(process.env.TEST_HARNESS_URL);
     const authCodeDetails = await testHarness.getSessionByAuthCode(
       this.authCode,
     );
@@ -34,13 +34,13 @@ Then(
     const tokenRequest = await apiSupport.tokenPostRequest(
       this.authorizationCode,
       this.redirectUri,
-      generateTokenRequest.data
+      generateTokenRequest
     );
     const userInfoRequest = await apiSupport.userInfoPostRequest(
-      tokenRequest.data.access_token,
+      tokenRequest.access_token,
     );
     const jwtToken = await apiSupport.getJwtTokenUserInfo(
-      JSON.stringify(userInfoRequest.data),
+      JSON.stringify(userInfoRequest),
     );
     await apiSupport.validateJwtToken(jwtToken);
   },
@@ -50,7 +50,7 @@ When(
   /^I get all TxMA events from Test Harness$/,
   { timeout: 2 * 50000 },
   async function () {
-    const testHarness = new TestHarness();
+    const testHarness = new TestHarness(process.env.TEST_HARNESS_URL);
     let sqsMessage;
     do {
       sqsMessage = await testHarness.getSqsEventList(
@@ -68,7 +68,7 @@ Then(
   "the {string} event matches the {string} Schema",
   { timeout: 2 * 50000 },
   async function (eventName, schemaName) {
-    const testHarness = new TestHarness();
+    const testHarness = new TestHarness(process.env.TEST_HARNESS_URL);
     await testHarness.validateTxMAEventData(
       this.allTxmaEventBodies,
       eventName,
