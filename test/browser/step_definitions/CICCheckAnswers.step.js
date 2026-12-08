@@ -33,8 +33,6 @@ When(
   { timeout: 2 * 50000 },
   async function () {
     const cmPage = new CheckDetailsPage(await this.page);
-    
-    console.log("THIS PAGE main frame!!!", this.page._mainFrame._url, "END this page main frame!!!!")
     await cmPage.continue();
     this.state = await cmPage.setSessionState();
     this.authCode = await cmPage.setAuthCode();

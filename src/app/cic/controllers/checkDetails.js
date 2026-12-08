@@ -68,7 +68,7 @@ class CheckDetailsController extends DateController {
           ...createPersonalDataHeaders(`${API.BASE_URL}${API.PATHS.SAVE_CICDATA}`, req),
         },
       });
-      return response.json();
+      return response
     } else {
       console.error("Missing sessionID, redirecting to /error");
       res.redirect("/error");
