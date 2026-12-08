@@ -11,10 +11,16 @@ module.exports = class PlaywrightDevPage {
   async goto(claim) {
     if (process.env.CUSTOM_FE_URL)
       claim.frontendURL = process.env.CUSTOM_FE_URL;
-
-    const postRequest = await this.page.request.post(process.env.IPV_STUB_URL + "start", { data: claim });
     
+    console.log("--------------------------CLAIM FE URL!!!", claim.shared_claims)
+    const postRequest = await fetch(process.env.IPV_STUB_URL + "start", 
+      { 
+        method: "POST", 
+        body: JSON.stringify(claim)
+      });
+    console.log("POST REQ!!!", postRequest)
     const response = await postRequest.json()
+    console.log("RESPONSE!!!", response)
     await this.page.goto(response.AuthorizeLocation);
   }
 
