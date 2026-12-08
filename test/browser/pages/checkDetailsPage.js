@@ -31,7 +31,16 @@ module.exports = class PlaywrightDevPage {
   }
 
   async setSessionState() {
-    console.log("-----------------> PAGE URL", this.page.url())
+    function timeout(ms) {
+	    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+    async function sleep(ms) {
+      await timeout(ms);
+    }
+    console.log("-----------------> PAGE URL 1", this.page.url())
+    await sleep(10000)
+    console.log("-----------------> PAGE URL 2", this.page.url())
     console.log("-----------------> CUSTOM FE URL", process.env.CUSTOM_FE_URL)
     const url = await this.page.url().match(/state=([^&]*)/);
     console.log("-----------------> SET SESSION STATE URL", url)
