@@ -32,11 +32,15 @@ When(
   /^the user clicks the Check My Answers Submit button$/,
   { timeout: 2 * 50000 },
   async function () {
+    console.log("------------START FAILING STEP")
     const cmPage = new CheckDetailsPage(await this.page);
-
+    console.log("------------NEW CHECK DETAILS PAGE CREATED", cmPage)
     await cmPage.continue();
+    console.log("------------AFTER CMPAGE.CONTINUE()")
     this.state = await cmPage.setSessionState();
+    console.log("------------AFTER CMPAGE.setSessionState()")
     this.authCode = await cmPage.setAuthCode();
+    console.log("------------AFTER CMPAGE.setAuthCode()")
   },
 );
 
