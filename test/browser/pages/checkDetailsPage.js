@@ -31,7 +31,7 @@ module.exports = class PlaywrightDevPage {
   }
 
   async setSessionState() {
-    console.log("-----------------> PAGE URL", this.page.url)
+    console.log("-----------------> PAGE URL", this.page.url())
     const url = await this.page.url().match(/state=([^&]*)/);
     console.log("-----------------> SET SESSION STATE URL", url)
     return url[1];
