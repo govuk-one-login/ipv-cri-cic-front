@@ -11,11 +11,12 @@ module.exports = class PlaywrightDevPage {
   async goto(claim) {
     const axios = require("axios");
 
-    if (process.env.CUSTOM_FE_URL)
+    if (process.env.CUSTOM_FE_URL) 
       claim.frontendURL = process.env.CUSTOM_FE_URL;
-
+    
+    console.log("--------------------------CLAIM FE URL!!!", claim.frontendURL)
     const postRequest = await axios.post(process.env.IPV_STUB_URL + "start", claim);
-
+    console.log("------------------------POST REQUEST DATA", postRequest.data)
     await this.page.goto(postRequest.data.AuthorizeLocation);
   }
 
