@@ -32,8 +32,8 @@ When(
   /^the user clicks the Check My Answers Submit button$/,
   { timeout: 2 * 50000 },
   async function () {
+    console.log("THIS PAGE main frame!!!", this.page._mainFrame._url, "END this page main frame!!!!")
     const cmPage = new CheckDetailsPage(await this.page);
-
     await cmPage.continue();
     this.state = await cmPage.setSessionState();
     this.authCode = await cmPage.setAuthCode();
