@@ -19,10 +19,7 @@ global.setupDefaultMocks = () => {
   const req = {
     form: { values: {} },
     headers: { "txma-audit-encoded": "dummy-txma-header" },
-    customFetch: {
-      get: sinon.fake(),
-      post: sinon.fake(),
-    },
+    customFetch: sinon.fake(),
     session: {
       "hmpo-wizard-previous": {},
     },
