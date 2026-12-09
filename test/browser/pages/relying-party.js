@@ -9,14 +9,15 @@ module.exports = class PlaywrightDevPage {
   }
 
   async goto(claim) {
-    const axios = require("axios");
-
     if (process.env.CUSTOM_FE_URL)
       claim.frontendURL = process.env.CUSTOM_FE_URL;
-
-    const postRequest = await axios.post(process.env.IPV_STUB_URL + "start", claim);
-
-    await this.page.goto(postRequest.data.AuthorizeLocation);
+      const postRequest = await fetch(process.env.IPV_STUB_URL + "start", 
+      { 
+        method: "POST", 
+        body: JSON.stringify(claim)
+      });
+    const response = await postRequest.json()
+    await this.page.goto(response.AuthorizeLocation);
   }
 
   isRelyingPartyServer() {

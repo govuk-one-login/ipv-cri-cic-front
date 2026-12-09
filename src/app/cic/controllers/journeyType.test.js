@@ -31,13 +31,14 @@ describe("JourneyTypeController", () => {
 
   describe("saveValues", () => {
     it("should fetch the journey type from the session config endpoint", async () => {
-      req.axios.get = sinon.fake.resolves({
-        data: { journey_type: "f2f" },
+      req.customFetch = sinon.fake.resolves({
+        json: async () => ({ journey_type: "f2f" }),
       });
 
       await journeyTypeController.saveValues(req, res, next);
 
-      sinon.assert.calledWith(req.axios.get, `${API.PATHS.SESSION_CONFIG}`, {
+      sinon.assert.calledWith(req.customFetch, `${API.PATHS.SESSION_CONFIG}`, {
+        method: "GET",
         headers: {
           "txma-audit-encoded":"dummy-txma-header",
           "x-govuk-signin-session-id": req.session.tokenId 
@@ -48,7 +49,7 @@ describe("JourneyTypeController", () => {
     });
 
     it("should handle error if call to session config endpoint fails", async () => {
-      req.axios.get = sinon.fake.rejects("Error");
+      req.customFetch = sinon.fake.rejects("Error");
 
       await journeyTypeController.saveValues(req, res, next);
 

@@ -1,29 +1,39 @@
-const axios = require("axios");
 const { expect } = require("chai");
 
 module.exports = class ApiSupport {
   constructor(baseUrl) {
     this.baseUrl = baseUrl;
-  }
+  }  
 
   async generateTokenPostRequest() {
-    return await axios.post(
-      process.env.IPV_STUB_URL + "generate-token-request");
+    const postRequest = await fetch(
+      process.env.IPV_STUB_URL + "generate-token-request", {
+        method: "POST"
+      });
+      const response = await postRequest.text()
+      return response
   }
 
   async tokenPostRequest(authorizationCode, redirectUri, clientAssertionJwt) {
-    return await axios.post(
-      this.baseUrl + "/token",
-      `code=${authorizationCode}&grant_type=authorization_code&redirect_uri=${encodeURIComponent(
-        redirectUri)}&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=${clientAssertionJwt}`,
-      { headers: { "Content-Type": "text/plain" } },
-    );
+    const postRequest = await fetch(
+      this.baseUrl + "/token", {
+        method: "POST",
+        body: `code=${authorizationCode}&grant_type=authorization_code&redirect_uri=${encodeURIComponent(
+          redirectUri)}&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=${clientAssertionJwt}`,
+        headers: { "Content-Type": "text/plain" },
+      });
+      const response = await postRequest.text()
+      const parsedRes = JSON.parse(response)
+      return parsedRes
   }
 
   async userInfoPostRequest(accessToken) {
-    return await axios.post(this.baseUrl + "/userinfo", null, {
+    const postRequest = await fetch(this.baseUrl + "/userinfo", {
+      method: "POST",
       headers: { Authorization: `Bearer ${accessToken}` },
     });
+    const response = await postRequest.json()
+    return response
   }
 
   async getCicSessionId() {

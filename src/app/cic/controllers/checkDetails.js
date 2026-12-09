@@ -49,24 +49,26 @@ class CheckDetailsController extends DateController {
         family_names: req.sessionModel.get("surname"),
         date_of_birth: req.sessionModel.get("dateOfBirth"),
       };
-      await this.saveCicData(req.axios, cicData, req, res);
+      await this.saveCicData(req.customFetch, cicData, req, res);
       callback();
     } catch (err) {
       callback(err);
     }
   }
 
-  async saveCicData(axios, cicData, req, res) {
+  async saveCicData(customFetch, cicData, req, res) {
     const tokenId = req.session.tokenId;
 
     if (tokenId) {
-      const resp = await axios.post(`${API.PATHS.SAVE_CICDATA}`, cicData, {
+      const response = await customFetch(`${API.PATHS.SAVE_CICDATA}`, {
+        method: "POST",
+        jsonBody: cicData,
         headers: {
           "x-govuk-signin-session-id": tokenId,
           ...createPersonalDataHeaders(`${API.BASE_URL}${API.PATHS.SAVE_CICDATA}`, req),
         },
       });
-      return resp.data;
+      return response
     } else {
       console.error("Missing sessionID, redirecting to /error");
       res.redirect("/error");
