@@ -21,8 +21,7 @@ var options = {
     "test/reports/cic-reports/cri-cic-report_" + currentDate + ".html",
   metadata: {
     browser: {
-      name: "chrome",
-      version: "112.0.56",
+      name: "firefox",
     },
     device: "MacBook",
     platform: {
