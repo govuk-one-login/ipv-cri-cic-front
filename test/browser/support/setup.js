@@ -1,12 +1,12 @@
 const { Before, BeforeAll, AfterAll, After } = require("@cucumber/cucumber");
-const { chromium } = require("playwright");
+const { firefox } = require("playwright");
 
 BeforeAll({ timeout: 2 * 5000 }, async function () {
   require("dotenv").config();
   // Browsers are expensive in Playwright so only create 1
   global.browser = process.env.GITHUB_ACTIONS
-    ? await chromium.launch()
-    : await chromium.launch({
+    ? await firefox.launch()
+    : await firefox.launch({
         // Set headless to false to watch test runs
         headless: true,
         // Slow so we can see things happening
