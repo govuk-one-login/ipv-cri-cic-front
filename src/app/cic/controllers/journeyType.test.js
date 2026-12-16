@@ -40,8 +40,8 @@ describe("JourneyTypeController", () => {
       sinon.assert.calledWith(req.customFetch, `${API.PATHS.SESSION_CONFIG}`, {
         method: "GET",
         headers: {
-          "txma-audit-encoded":"dummy-txma-header",
-          "x-govuk-signin-session-id": req.session.tokenId 
+          "txma-audit-encoded": "dummy-txma-header",
+          "x-govuk-signin-session-id": req.session.tokenId,
         },
       });
       const journeyType = req.sessionModel.get("journeyType");

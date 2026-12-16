@@ -14,7 +14,10 @@ class JourneyTypeController extends BaseController {
           method: "GET",
           headers: {
             "x-govuk-signin-session-id": tokenId,
-            ...createPersonalDataHeaders(`${API.BASE_URL}${API.PATHS.SESSION_CONFIG}`, req),
+            ...createPersonalDataHeaders(
+              `${API.BASE_URL}${API.PATHS.SESSION_CONFIG}`,
+              req,
+            ),
           },
         });
         const data = await response.json();

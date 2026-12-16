@@ -37,7 +37,7 @@ global.setupDefaultMocks = () => {
   });
 
   const res = {
-    redirect: sinon.fake()
+    redirect: sinon.fake(),
   };
 
   const next = sinon.fake();

@@ -5,9 +5,8 @@ const CIC_CRI_START_LOW_CONFIDENCE_SCHEMA = require("../support/CIC_CRI_START_LO
 const CIC_CRI_START_SCHEMA = require("../support/CIC_CRI_START_SCHEMA.json");
 const CIC_CRI_VC_ISSUED_SCHEMA = require("../support/CIC_CRI_VC_ISSUED_SCHEMA.json");
 
-const { createSignedFetcher } = require('aws-sigv4-fetch');
+const { createSignedFetcher } = require("aws-sigv4-fetch");
 const { fromNodeProviderChain } = require("@aws-sdk/credential-providers");
-
 
 const { unmarshall } = require("@aws-sdk/util-dynamodb");
 const { XMLParser } = require("fast-xml-parser");
@@ -35,18 +34,25 @@ AjvFormats(ajv);
 module.exports = class TestHarness {
   constructor(baseUrl = process.env["TEST_HARNESS_URL"]) {
     this.baseUrl = baseUrl;
-    this.signedFetch = createSignedFetcher({ service: 'execute-api', region: 'eu-west-2', credentials: fromNodeProviderChain({
+    this.signedFetch = createSignedFetcher({
+      service: "execute-api",
+      region: "eu-west-2",
+      credentials: fromNodeProviderChain({
         timeout: 1000,
         maxRetries: 0,
-      })});
-  } 
+      }),
+    });
+  }
 
   async getSession(sessionId) {
     try {
       const getItemResponse = await this.signedFetch(
-        `${this.baseUrl}/getRecordBySessionId/` + process.env["SESSION_TABLE"] + "/" + sessionId,
+        `${this.baseUrl}/getRecordBySessionId/` +
+          process.env["SESSION_TABLE"] +
+          "/" +
+          sessionId,
       );
-      const parsedResponse = await getItemResponse.json()
+      const parsedResponse = await getItemResponse.json();
       return unmarshall(parsedResponse.Item);
     } catch (error) {
       return error;
@@ -56,9 +62,12 @@ module.exports = class TestHarness {
   async getSessionByAuthCode(authCode) {
     try {
       const getItemResponse = await this.signedFetch(
-        `${this.baseUrl}/getSessionByAuthCode/` + process.env["SESSION_TABLE"] + "/" + authCode,
+        `${this.baseUrl}/getSessionByAuthCode/` +
+          process.env["SESSION_TABLE"] +
+          "/" +
+          authCode,
       );
-      const parsedResponse = await getItemResponse.json()
+      const parsedResponse = await getItemResponse.json();
       return unmarshall(parsedResponse.Items[0]);
     } catch (error) {
       console.log(error);
@@ -72,10 +81,10 @@ module.exports = class TestHarness {
     let i;
     do {
       const listObjectsResponse = await this.signedFetch(
-        `${this.baseUrl}/bucket/?prefix=${encodeURIComponent(folder + prefix)}`
+        `${this.baseUrl}/bucket/?prefix=${encodeURIComponent(folder + prefix)}`,
       );
-      const listObjectsResponseText = await listObjectsResponse.text()
-      
+      const listObjectsResponseText = await listObjectsResponse.text();
+
       const xmlParser = new XMLParser();
       const listObjectsParsedResponse = xmlParser.parse(
         listObjectsResponseText,
@@ -104,7 +113,7 @@ module.exports = class TestHarness {
         `${this.baseUrl}/object/` + keyList[i],
         {},
       );
-      const txmaEventBodyJson = await txmaEventBody.json()
+      const txmaEventBodyJson = await txmaEventBody.json();
       const eventName = txmaEventBodyJson.event_name;
       obj[eventName] = txmaEventBodyJson;
     }
