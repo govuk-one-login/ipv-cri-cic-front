@@ -10,7 +10,7 @@ Given(
   /^I have retrieved the sessionTable data for my CIC session$/,
   { timeout: 2 * 50000 },
   async function () {
-    const testHarness = new TestHarness(process.env.TEST_HARNESS_URL);
+    const testHarness = new TestHarness();
     const authCodeDetails = await testHarness.getSessionByAuthCode(
       this.authCode,
     );
@@ -50,7 +50,7 @@ When(
   /^I get all TxMA events from Test Harness$/,
   { timeout: 2 * 50000 },
   async function () {
-    const testHarness = new TestHarness(process.env.TEST_HARNESS_URL);
+    const testHarness = new TestHarness();
     let sqsMessage;
     do {
       sqsMessage = await testHarness.getSqsEventList(
@@ -68,7 +68,7 @@ Then(
   "the {string} event matches the {string} Schema",
   { timeout: 2 * 50000 },
   async function (eventName, schemaName) {
-    const testHarness = new TestHarness(process.env.TEST_HARNESS_URL);
+    const testHarness = new TestHarness();
     await testHarness.validateTxMAEventData(
       this.allTxmaEventBodies,
       eventName,

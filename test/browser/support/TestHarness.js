@@ -33,7 +33,7 @@ ajv.addSchema(CIC_CRI_VC_ISSUED_SCHEMA, "CIC_CRI_VC_ISSUED_SCHEMA");
 AjvFormats(ajv);
 
 module.exports = class TestHarness {
-  constructor(baseUrl) {
+  constructor(baseUrl = process.env["TEST_HARNESS_URL"]) {
     this.baseUrl = baseUrl;
     this.signedFetch = createSignedFetcher({ service: 'execute-api', region: 'eu-west-2', credentials: fromNodeProviderChain({
         timeout: 1000,

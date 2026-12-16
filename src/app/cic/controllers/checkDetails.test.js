@@ -72,7 +72,6 @@ describe("CheckDetails controller", () => {
   describe("#saveValues", () => {
     context("on journey save cic data", () => {
       it("should call claimedIdentity endpoint", async () => {
-        req.customFetch = sinon.fake.resolves({});
 
         const givenNamesVal = req.sessionModel.get("middleName")
           ? req.sessionModel.get("firstName") +
