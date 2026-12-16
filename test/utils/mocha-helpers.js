@@ -19,10 +19,7 @@ global.setupDefaultMocks = () => {
   const req = {
     form: { values: {} },
     headers: { "txma-audit-encoded": "dummy-txma-header" },
-    axios: {
-      get: sinon.fake(),
-      post: sinon.fake(),
-    },
+    customFetch: sinon.fake(),
     session: {
       "hmpo-wizard-previous": {},
     },
@@ -40,7 +37,7 @@ global.setupDefaultMocks = () => {
   });
 
   const res = {
-    redirect: sinon.fake()
+    redirect: sinon.fake(),
   };
 
   const next = sinon.fake();

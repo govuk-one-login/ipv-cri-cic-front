@@ -33,7 +33,6 @@ When(
   { timeout: 2 * 50000 },
   async function () {
     const cmPage = new CheckDetailsPage(await this.page);
-
     await cmPage.continue();
     this.state = await cmPage.setSessionState();
     this.authCode = await cmPage.setAuthCode();

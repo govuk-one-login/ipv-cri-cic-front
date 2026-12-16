@@ -72,7 +72,6 @@ describe("CheckDetails controller", () => {
   describe("#saveValues", () => {
     context("on journey save cic data", () => {
       it("should call claimedIdentity endpoint", async () => {
-
         const givenNamesVal = req.sessionModel.get("middleName")
           ? req.sessionModel.get("firstName") +
             " " +
@@ -86,16 +85,14 @@ describe("CheckDetails controller", () => {
 
         await checkDetailsController.saveValues(req, res, next);
         expect(next).to.have.been.calledOnce;
-        expect(req.axios.post).to.have.been.calledWithExactly(
-          SAVE_CICDATA,
-          cicData,
-          {
-            headers: {
-              "txma-audit-encoded":"dummy-txma-header",
-              "x-govuk-signin-session-id":req.session.tokenId,
-            },
+        expect(req.customFetch).to.have.been.calledWithExactly(SAVE_CICDATA, {
+          method: "POST",
+          jsonBody: cicData,
+          headers: {
+            "txma-audit-encoded": "dummy-txma-header",
+            "x-govuk-signin-session-id": req.session.tokenId,
           },
-        );
+        });
       });
 
       it("should redirect to /error if session token is missing", async () => {

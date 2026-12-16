@@ -30,17 +30,17 @@ Then(
   { timeout: 2 * 50000 },
   async function () {
     const apiSupport = new ApiSupport(process.env.API_BASE_URL);
-    const generateTokenRequest = await apiSupport.generateTokenPostRequest()
+    const generateTokenRequest = await apiSupport.generateTokenPostRequest();
     const tokenRequest = await apiSupport.tokenPostRequest(
       this.authorizationCode,
       this.redirectUri,
-      generateTokenRequest.data
+      generateTokenRequest,
     );
     const userInfoRequest = await apiSupport.userInfoPostRequest(
-      tokenRequest.data.access_token,
+      tokenRequest.access_token,
     );
     const jwtToken = await apiSupport.getJwtTokenUserInfo(
-      JSON.stringify(userInfoRequest.data),
+      JSON.stringify(userInfoRequest),
     );
     await apiSupport.validateJwtToken(jwtToken);
   },

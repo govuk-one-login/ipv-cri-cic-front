@@ -1,4 +1,3 @@
-const axios = require("axios");
 const { expect } = require("chai");
 
 module.exports = class ApiSupport {
@@ -6,24 +5,47 @@ module.exports = class ApiSupport {
     this.baseUrl = baseUrl;
   }
 
+  async customFetch(url, options) {
+    const response = await fetch(url, options);
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+
+    return response;
+  }
+
   async generateTokenPostRequest() {
-    return await axios.post(
-      process.env.IPV_STUB_URL + "generate-token-request");
+    const postRequest = await this.customFetch(
+      process.env.IPV_STUB_URL + "generate-token-request",
+      {
+        method: "POST",
+      },
+    );
+    const response = await postRequest.text();
+    return response;
   }
 
   async tokenPostRequest(authorizationCode, redirectUri, clientAssertionJwt) {
-    return await axios.post(
-      this.baseUrl + "/token",
-      `code=${authorizationCode}&grant_type=authorization_code&redirect_uri=${encodeURIComponent(
-        redirectUri)}&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=${clientAssertionJwt}`,
-      { headers: { "Content-Type": "text/plain" } },
-    );
+    const postRequest = await this.customFetch(this.baseUrl + "/token", {
+      method: "POST",
+      body: `code=${authorizationCode}&grant_type=authorization_code&redirect_uri=${encodeURIComponent(
+        redirectUri,
+      )}&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=${clientAssertionJwt}`,
+      headers: { "Content-Type": "text/plain" },
+    });
+    const response = await postRequest.text();
+    const parsedRes = JSON.parse(response);
+    return parsedRes;
   }
 
   async userInfoPostRequest(accessToken) {
-    return await axios.post(this.baseUrl + "/userinfo", null, {
+    const postRequest = await this.customFetch(this.baseUrl + "/userinfo", {
+      method: "POST",
       headers: { Authorization: `Bearer ${accessToken}` },
     });
+    const response = await postRequest.json();
+    return response;
   }
 
   async getCicSessionId() {

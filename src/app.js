@@ -25,7 +25,7 @@ const frontendUi = require("@govuk-one-login/frontend-ui");
 
 const setHeaders = commonExpress.lib.headers;
 const setScenarioHeaders = commonExpress.lib.scenarioHeaders;
-const setAxiosDefaults = commonExpress.lib.axios;
+const { customFetchMiddleware } = commonExpress.lib.customFetch;
 
 const { setAPIConfig, setOAuthPaths } = require("./lib/settings");
 
@@ -243,7 +243,7 @@ router.use(frontendUi.frontendUiMiddlewareIdentityBypass);
 router.use(getDeviceIntelligence);
 
 router.use(setScenarioHeaders);
-router.use(setAxiosDefaults);
+router.use(customFetchMiddleware);
 
 router.use("/oauth2", commonExpress.routes.oauth2);
 
