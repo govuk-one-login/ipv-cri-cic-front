@@ -5,8 +5,18 @@ module.exports = class ApiSupport {
     this.baseUrl = baseUrl;
   }
 
+  async customFetch(url, options) {
+    const response = await fetch(url, options);
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} ${response.statusText}`);
+    }
+
+    return response;
+  }
+
   async generateTokenPostRequest() {
-    const postRequest = await fetch(
+    const postRequest = await this.customFetch(
       process.env.IPV_STUB_URL + "generate-token-request",
       {
         method: "POST",
@@ -17,7 +27,7 @@ module.exports = class ApiSupport {
   }
 
   async tokenPostRequest(authorizationCode, redirectUri, clientAssertionJwt) {
-    const postRequest = await fetch(this.baseUrl + "/token", {
+    const postRequest = await this.customFetch(this.baseUrl + "/token", {
       method: "POST",
       body: `code=${authorizationCode}&grant_type=authorization_code&redirect_uri=${encodeURIComponent(
         redirectUri,
@@ -30,7 +40,7 @@ module.exports = class ApiSupport {
   }
 
   async userInfoPostRequest(accessToken) {
-    const postRequest = await fetch(this.baseUrl + "/userinfo", {
+    const postRequest = await this.customFetch(this.baseUrl + "/userinfo", {
       method: "POST",
       headers: { Authorization: `Bearer ${accessToken}` },
     });
