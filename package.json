@@ -46,8 +46,8 @@
   },
   "homepage": "https://github.com/alphagov/di-cic-front#readme",
   "devDependencies": {
-    "@aws-sdk/credential-providers": "3.1045.0",
-    "@aws-sdk/util-dynamodb": "3.996.2",
+    "@aws-sdk/credential-providers": "3.1189.0",
+    "@aws-sdk/util-dynamodb": "3.996.10",
     "@cucumber/cucumber": "12.7.0",
     "@eslint/eslintrc": "3.3.4",
     "@eslint/js": "10.0.1",
@@ -76,7 +76,7 @@
     "wiremock": "2.35.0"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "3.1045.0",
+    "@aws-sdk/client-dynamodb": "3.1189.0",
     "@govuk-one-login/di-ipv-cri-common-express": "16.2.5",
     "@govuk-one-login/frontend-analytics": "4.2.0",
     "@govuk-one-login/frontend-device-intelligence": "1.2.0",
